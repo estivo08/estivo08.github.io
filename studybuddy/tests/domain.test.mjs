@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {SCENARIOS,expected,overlap,metrics,median} from '../supabase/functions/studybuddy-horarios-v1/domain.mjs';
+test('five tasks have one unambiguous correct response, including no match',()=>assert.deepEqual(SCENARIOS.map(expected),['a','c','none','b','d']));
+test('touching endpoints do not create a match and wrong days are excluded',()=>{assert.equal(overlap(SCENARIOS[2],SCENARIOS[2].candidates[0]),null);assert.equal(overlap(SCENARIOS[1],SCENARIOS[1].candidates[0]),null);});
+test('90 minute boundary qualifies, 15 minute overlap is measured accurately',()=>{assert.equal(overlap(SCENARIOS[4],SCENARIOS[4].candidates[3]).minutes,90);assert.equal(overlap(SCENARIOS[0],SCENARIOS[0].candidates[3]).minutes,15);});
+test('missing answers remain in the denominator and are not treated as no match',()=>{const result=metrics({status:'abandoned',label:'technical' },Array.from({length:5},(_,i)=>({answer_id:i===2?'none':null,correct_answer:i===2?'none':'a',active_ms:0,first_answer_ms:i===2?1000:null,answer_changes:i===2?1:0})));assert.equal(result.correct,1);assert.equal(result.accuracy_pct,20);assert.equal(result.incomplete,4);assert.equal(result.meets_criterion,false);assert.equal(result.median_first_answer_ms,1000);});
+test('criterion requires duration, completion and four correct responses',()=>{const tasks=SCENARIOS.map((s,i)=>({answer_id:i<4?expected(s):'none',correct_answer:expected(s),active_ms:120000,first_answer_ms:30000,answer_changes:1}));assert.equal(metrics({status:'completed'},tasks).meets_criterion,true);assert.equal(metrics({status:'active'},tasks).meets_criterion,false);tasks[0].active_ms=100;assert.equal(metrics({status:'completed'},tasks).meets_criterion,false);});
+test('median handles missing data without inventing a zero',()=>{assert.equal(median([]),null);assert.equal(median([40,10,30,20]),25);});
