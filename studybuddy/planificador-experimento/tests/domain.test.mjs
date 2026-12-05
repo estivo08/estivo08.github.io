@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CASES,distribute,buildPlan,evaluate,metrics} from './domain.mjs';
+import {CASES,distribute,buildPlan,evaluate,metrics} from '../domain.mjs';
 test('five cases have valid durations and unambiguous fields',()=>{assert.equal(CASES.length,5);for(const c of CASES){assert.ok(c.goal&&c.materials&&c.subject);assert.ok([30,45,60,90].includes(c.duration));}});
 test('distributions sum to full session',()=>{for(const n of [30,45,60,90])assert.equal(Object.values(distribute(n)).reduce((a,b)=>a+b,0),n);});
 test('valid downloaded plans count, partial plans do not',()=>{for(let i=0;i<5;i++){assert.equal(evaluate(CASES[i],i,true),true);assert.equal(evaluate(CASES[i],i,false),false);assert.equal(evaluate({...CASES[i],duration:30===CASES[i].duration?45:30},i,true),false);}});
