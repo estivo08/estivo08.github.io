@@ -1,4 +1,4 @@
-// Client-side publishable values only. Do not put service_role or secret keys here.
-// Populate only after the Edge Function has been deployed and its health endpoint verified.
-export const API='';
-export const PUBLISHABLE_KEY='';
+// Configuración pública del experimento StudyBuddy Planificador.
+// No guardar claves secretas aquí.
+export const API='https://etktyblkegoxthhdfuki.supabase.co/functions/v1/studybuddy-plan-v1';
+export const PUBLISHABLE_KEY='sb_publishable_I-bqdJtVqUrYdAnMKbL4lQ_fBh3bBp-';
